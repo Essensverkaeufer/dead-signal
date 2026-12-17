@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEAD SIGNAL</title>
+<meta name="description" content="Read DEAD SIGNAL, a black-and-white crime comic. Issue 02 One Last Call and issue 03 The Ninth Floor.">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+
+<header class="bar">
+  <a href="#top">Dead Signal</a>
+  <nav aria-label="Sections">
+    <a href="#issues">Issues</a>
+    <a href="#cast">The trio</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" aria-label="Dead Signal">
+    <canvas id="rain" aria-hidden="true"></canvas>
+    <h1 class="sr">Dead Signal</h1>
+    <div class="word dead ink" aria-hidden="true">DEAD</div>
+    <div class="word signal ink" aria-hidden="true"><span class="glitch" id="sig">SIGNAL</span></div>
+
+    <div class="whisper" aria-hidden="true" id="hero-whisper"></div>
+
+    <div class="tag">
+      <span class="caption">If you're reading this, they've already hired you.</span>
+      <span class="caption">Vesper. 11:32 PM.</span>
+    </div>
+
+    <div class="acts">
+      <a class="slab" href="reader.html?issue=one-last-call"><b>02</b> Read One Last Call</a>
+      <a class="slab ghost" href="reader.html?issue=the-ninth-floor"><b>03</b> The Ninth Floor</a>
+    </div>
+  </section>
+
+  <section class="issues paper seam" id="issues">
+    <div class="lede">
+      <h2 data-in>Cases</h2>
+      <p data-in="fade">Two finished issues. Black ink, white paper, nobody sleeps. Pick a case and read it page by page.</p>
+    </div>
+    <div class="posters" id="posters"></div>
+  </section>
+
+  <section class="cast seam" id="cast">
+    <h2 data-in>The trio</h2>
+    <div class="trio">
+      <article class="lead" data-in>
+        <figure><img src="assets/cast/david.webp" alt="David in his long black coat, reaching up to catch the door bells in the laundromat" loading="lazy" width="340" height="425"></figure>
+        <h3>David</h3>
+        <div class="role">Lead detective</div>
+        <p>Cold, still, listening. Asks short questions. When someone breaks, he gets down to their level.</p>
+      </article>
+      <article class="lead" data-in>
+        <figure><img src="assets/cast/gracjan.webp" alt="Gracjan with shaggy hair and a leaf-print shirt, turning toward the staff door" loading="lazy" width="340" height="425"></figure>
+        <h3>Gracjan</h3>
+        <div class="role">Necrp</div>
+        <p>Quick, funny, notices everything. Cat-face pyjama trousers. Takes the dog seriously, and the dog is usually right by accident.</p>
+      </article>
+      <article class="lead" data-in>
+        <figure><img src="assets/cast/mwyi.webp" alt="Mwyi the white whippet howling, his speech collar on" loading="lazy" width="320" height="400"></figure>
+        <h3>Mwyi</h3>
+        <div class="role">Whippet. Talks.</div>
+        <p>Speech collar, fine legs, confidently wrong. His nose finds the clue long before he understands it.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="close paper seam">
+    <div class="dead-line" data-in aria-hidden="true">Line's dead.</div>
+    <div class="row">
+      <p>Start at the booth on Bell Street. The call comes at midnight, and the booth comes down at six.</p>
+      <a class="slab" href="reader.html?issue=one-last-call"><b>02</b> Start reading</a>
+    </div>
+    <footer class="foot">
+      <span>Dead Signal</span>
+      <span>Ink on paper</span>
+    </footer>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="ink.js"></script>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* posters */
+  const wrap = document.getElementById("posters");
+  for (const [slug, it] of Object.entries(ISSUES)) {
+    const rows = Array.from({ length: 14 }, (_, i) => `<span>${i % 3 ? it.whisper.split(" ").slice(0, 2 + (i % 4)).join(" ") : it.whisper}</span>`).join("");
+    const a = document.createElement("div");
+    a.className = "poster-cell";
+    a.innerHTML = `
+      <a class="poster" href="reader.html?issue=${slug}" data-in>
+        <img src="assets/${slug}/00.webp" alt="" loading="lazy" width="1024" height="1536">
+        <span class="tear" aria-hidden="true"></span>
+        <span class="whisper" aria-hidden="true">${rows}</span>
+        <span class="big" aria-hidden="true">${it.word}</span>
+        <span class="open">Read issue ${it.num}</span>
+        <span class="sr">Issue ${it.num}: ${it.title}</span>
+      </a>
+      <div class="poster-foot"><span class="no" aria-hidden="true">${it.num}</span><h3>${it.title} <small>${it.pages - 1} pages</small></h3><p>${it.line}</p></div>`;
+    wrap.append(a);
+  }
+
+  /* hero whisper column */
+  const w = ["no signal", "no", "signal", "no sig", "nal", "no signal", "dead", "no signal", "sig", "nal", "no", "signal", "dead air", "no signal"];
+  document.getElementById("hero-whisper").innerHTML = w.map(s => `<span>${s}</span>`).join("");
+
+  /* intro: pull the ink off the hero */
+  const hero = document.querySelector(".hero");
+  inkWipe(hero, "cover", 1).then(() => setTimeout(() => inkWipe(hero, "uncover", 1100), 120));
+
+  /* signal-loss stutter on SIGNAL */
+  const sig = document.getElementById("sig");
+  function stutter() {
+    if (reduce || document.hidden || !running) return setTimeout(stutter, 3000);
+    let n = 0;
+    const id = setInterval(() => {
+      const y = Math.random() * 80, h = 6 + Math.random() * 18, dx = (Math.random() - .5) * 0.08;
+      sig.style.clipPath = Math.random() > .25 ? `inset(${y}% 0 ${Math.max(0, 100 - y - h)}% 0)` : "none";
+      sig.style.transform = `translateX(${dx}em)`;
+      sig.style.opacity = Math.random() > .2 ? 1 : 0;
+      if (++n > 7) { clearInterval(id); sig.style.clipPath = "none"; sig.style.transform = ""; sig.style.opacity = 1; }
+    }, 55);
+    setTimeout(stutter, 3200 + Math.random() * 4200);
+  }
+  setTimeout(stutter, 2400);
+
+  /* scratchboard rain */
+  const c = document.getElementById("rain"), x = c.getContext("2d");
+  let W, H, drops = [], scars = [], running = true;
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    drops = Array.from({ length: Math.round(W * H / 5200) }, () => drop(true));
+    // static scratched hatching, like the cut lines of a scratchboard
+    scars = Array.from({ length: Math.round(W / 9) }, () => {
+      const sx = Math.random() * W, sy = H * (.55 + Math.random() * .45), len = 20 + Math.random() * 90;
+      return [sx, sy, len, .08 + Math.random() * .16];
+    });
+  }
+  function drop(any) {
+    const z = Math.random();
+    return { x: Math.random() * (W + 200) - 100, y: any ? Math.random() * H : -40 - Math.random() * 200,
+      len: 14 + z * 46, v: 9 + z * 16, w: .5 + z * 1.4, a: .18 + z * .5 };
+  }
+  const slant = .18;
+  // a carved stroke: wide where the blade goes in, tapering to a hair where it lifts
+  function cut(x0, y0, len, w, a, dirx) {
+    const x1 = x0 + dirx * len, y1 = y0 + len, nx = 1, ny = -dirx; // perpendicular-ish
+    x.globalAlpha = a; x.beginPath();
+    x.moveTo(x0 - w * .5, y0); x.lineTo(x0 + w * .5, y0);
+    x.quadraticCurveTo(x0 + (x1 - x0) * .4 + w * .3, y0 + len * .4, x1 + .2, y1);
+    x.quadraticCurveTo(x0 + (x1 - x0) * .4 - w * .4, y0 + len * .45, x0 - w * .5, y0);
+    x.fill();
+  }
+  function frame() {
+    if (!running) return;
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = x.strokeStyle = "#fbfbf8";
+    for (const s of scars) {
+      // short cross-hatched cuts pooled low in the frame, like a scratched street surface
+      cut(s[0], s[1], s[2] * .35, 1.6, s[3] * 1.6, -.9);
+      if (s[2] > 70) cut(s[0] - 8, s[1] + 4, s[2] * .25, 1.2, s[3], -.75);
+    }
+    for (const d of drops) {
+      cut(d.x, d.y, d.len, d.w * 1.8, d.a, -slant);
+      d.y += d.v; d.x -= d.v * slant;
+      if (d.y > H) {
+        if (Math.random() < .3) { cut(d.x - 6, H - 8, 10, 1.4, .55, 1.3); cut(d.x + 2, H - 8, 9, 1.2, .45, -1.4); }
+        Object.assign(d, drop(false));
+      }
+    }
+    x.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  size(); addEventListener("resize", size);
+  if (reduce) { running = false; drops.forEach(d => d.v = 0); running = true; frame(); running = false; }
+  else {
+    new IntersectionObserver(([e]) => { const was = running; running = e.isIntersecting; if (running && !was) frame(); }).observe(hero);
+    frame();
+  }
+
+  /* scroll reveals */
+  // clip-path hides the target's own box from IntersectionObserver, so measure layout directly
+  let pending = [...document.querySelectorAll("[data-in]")], tick = false;
+  function reveal() {
+    tick = false;
+    pending = pending.filter(el => {
+      const r = el.getBoundingClientRect();
+      if (r.top < innerHeight * .88 && r.bottom > 0) { el.classList.add("on"); return false; }
+      return true;
+    });
+  }
+  addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(reveal); } }, { passive: true });
+  addEventListener("resize", reveal);
+  reveal();
+
+  /* posters drift against the scroll */
+  const posters = [...document.querySelectorAll(".poster .big")];
+  const dl = document.querySelector(".dead-line");
+  if (!reduce) addEventListener("scroll", () => {
+    for (const b of posters) { const r = b.getBoundingClientRect(); b.style.translate = `${(r.top - innerHeight / 2) * -0.06}px 0`; }
+    // the closing line slides in reading direction until the full phrase has been read
+    const r = dl.getBoundingClientRect(), over = Math.max(0, dl.scrollWidth - innerWidth * .94);
+    const t = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * .55)));
+    dl.style.translate = `${-over * t}px 0`;
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
