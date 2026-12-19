@@ -16,6 +16,24 @@ window.ISSUES = {
     pages: 33,
     line: "One apartment. Two ways in. Four people still upstairs, and one of them did it.",
     whisper: "one of those four killed him",
+    next: "three-stops-1"
+  },
+  "three-stops-1": {
+    num: "04",
+    title: "Three Stops, Part I",
+    word: "THREE",
+    pages: 33,
+    line: "Ada's voice is all over her school, with the question cut out. Somewhere in Przeworsk is the whole call.",
+    whisper: "he cut out the question",
+    next: "three-stops-2"
+  },
+  "three-stops-2": {
+    num: "04",
+    title: "Three Stops, Part II",
+    word: "STOPS",
+    pages: 33,
+    line: "What he kept. The boy Gracjan used to ride the bus home with is on a train north to Gdańsk.",
+    whisper: "you never left me to ride alone",
     next: "one-last-call"
   }
 };
