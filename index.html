@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -35,10 +35,12 @@
       <span class="caption">Vesper. 11:32 PM.</span>
     </div>
 
-    <div class="acts">
+    <nav class="acts" id="books" aria-label="All books">
       <a class="slab" href="reader.html?issue=one-last-call"><b>02</b> Read One Last Call</a>
-      <a class="slab ghost" href="reader.html?issue=three-stops-1"><b>04</b> New: Three Stops</a>
-    </div>
+      <a class="slab ghost" href="reader.html?issue=the-ninth-floor"><b>03</b> The Ninth Floor</a>
+      <a class="slab ghost" href="reader.html?issue=three-stops-1"><b>04</b> Three Stops I</a>
+      <a class="slab ghost" href="reader.html?issue=three-stops-2"><b>04</b> Three Stops II</a>
+    </nav>
   </section>
 
   <section class="issues paper seam" id="issues">
@@ -86,11 +88,35 @@
   </section>
 </main>
 
-<script src="data.js?v=4"></script>
-<script src="ink.js?v=4"></script>
+<script src="data.js?v=5"></script>
+<script src="ink.js?v=5"></script>
 <script>
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* hero book row: every book in the catalog, scrolls sideways once it runs out of room */
+  const books = document.getElementById("books");
+  books.innerHTML = Object.entries(ISSUES).map(([slug, it], i) =>
+    `<a class="slab${i ? " ghost" : ""}" href="reader.html?issue=${slug}"><b>${it.num}</b> ${i ? (it.short || it.title) : "Read " + it.title}${it.isNew ? '<i class="new">New</i>' : ""}</a>`
+  ).join("");
+  function edges() {
+    const max = books.scrollWidth - books.clientWidth;
+    books.classList.toggle("more-r", books.scrollLeft < max - 2);
+    books.classList.toggle("more-l", books.scrollLeft > 2);
+  }
+  books.addEventListener("scroll", edges, { passive: true });
+  addEventListener("resize", edges);
+  edges();
+  // a plain mouse wheel over the row moves it sideways, then lets the page scroll at either end
+  books.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const max = books.scrollWidth - books.clientWidth;
+    if (max <= 0) return;
+    const next = books.scrollLeft + e.deltaY;
+    if ((e.deltaY > 0 && books.scrollLeft >= max - 1) || (e.deltaY < 0 && books.scrollLeft <= 0)) return;
+    e.preventDefault();
+    books.scrollLeft = Math.max(0, Math.min(max, next));
+  }, { passive: false });
 
   /* posters */
   const wrap = document.getElementById("posters");

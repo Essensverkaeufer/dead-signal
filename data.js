@@ -21,6 +21,8 @@ window.ISSUES = {
   "three-stops-1": {
     num: "04",
     title: "Three Stops, Part I",
+    short: "Three Stops I",
+    isNew: true,
     word: "THREE",
     pages: 33,
     line: "Ada's voice is all over her school, with the question cut out. Somewhere in Przeworsk is the whole call.",
@@ -30,6 +32,8 @@ window.ISSUES = {
   "three-stops-2": {
     num: "04",
     title: "Three Stops, Part II",
+    short: "Three Stops II",
+    isNew: true,
     word: "STOPS",
     pages: 33,
     line: "What he kept. The boy Gracjan used to ride the bus home with is on a train north to Gdańsk.",
