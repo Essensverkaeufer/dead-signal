@@ -6,7 +6,7 @@
 <title>Reading DEAD SIGNAL</title>
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <style>
   html, body { height: 100%; overflow: hidden; }
   .rd { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr auto; background: var(--ink); }
@@ -99,8 +99,8 @@
   <nav class="strip" id="strip" aria-label="All pages"></nav>
 </div>
 
-<script src="data.js?v=5"></script>
-<script src="ink.js?v=5"></script>
+<script src="data.js?v=6"></script>
+<script src="ink.js?v=6"></script>
 <script>
 (() => {
   const q = new URLSearchParams(location.search);
@@ -161,10 +161,11 @@
     busy = true;
     const back = n < page;
     const host = (k) => (k > last ? stage : sheet);
-    await inkWipe(host(page), "cover", 300, back);
+    // like a real page: going forward the ink sweeps in from the right edge
+    await inkWipe(host(page), "cover", 300, !back);
     const from = page; page = n; paint(n); await loaded();
     if (host(from) !== host(n)) host(from).querySelector(".ink-wipe").style.display = "none";
-    await inkWipe(host(n), "uncover", 440, back);
+    await inkWipe(host(n), "uncover", 440, !back);
     busy = false;
   }
 
@@ -219,7 +220,7 @@
   paint(page);
   const first = page > last ? stage : sheet;
   inkWipe(first, "cover", 1);
-  loaded().then(() => inkWipe(first, "uncover", 760));
+  loaded().then(() => inkWipe(first, "uncover", 760, true));
 })();
 </script>
 </body>
