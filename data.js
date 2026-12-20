@@ -22,7 +22,6 @@ window.ISSUES = {
     num: "04",
     title: "Three Stops, Part I",
     short: "Three Stops I",
-    isNew: true,
     word: "THREE",
     pages: 33,
     line: "Ada's voice is all over her school, with the question cut out. Somewhere in Przeworsk is the whole call.",
@@ -33,11 +32,21 @@ window.ISSUES = {
     num: "04",
     title: "Three Stops, Part II",
     short: "Three Stops II",
-    isNew: true,
     word: "STOPS",
     pages: 33,
     line: "What he kept. The boy Gracjan used to ride the bus home with is on a train north to Gdańsk.",
     whisper: "you never left me to ride alone",
+    next: "three-stops-3"
+  },
+  "three-stops-3": {
+    num: "04",
+    title: "Three Stops, Part III",
+    short: "Three Stops III",
+    isNew: true,
+    word: "LINE",
+    pages: 33,
+    line: "The white line. Gracjan is in the water, Jacob is at the gangway, and David can only hold on to one of them.",
+    whisper: "he got away from us once",
     next: "one-last-call"
   }
 };
