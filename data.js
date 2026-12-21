@@ -42,11 +42,21 @@ window.ISSUES = {
     num: "04",
     title: "Three Stops, Part III",
     short: "Three Stops III",
-    isNew: true,
     word: "LINE",
     pages: 33,
     line: "The white line. Gracjan is in the water, Jacob is at the gangway, and David can only hold on to one of them.",
     whisper: "he got away from us once",
+    next: "saint-of-the-night-shift-1"
+  },
+  "saint-of-the-night-shift-1": {
+    num: "05",
+    title: "Saint of the Night Shift, Part I",
+    short: "Night Shift I",
+    isNew: true,
+    word: "SHIFT",
+    pages: 33,
+    line: "A seamstress vanishes in Gdańsk. The last person to see her used to work with the detectives.",
+    whisper: "i know that sign",
     next: "one-last-call"
   }
 };
