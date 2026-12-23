@@ -52,11 +52,21 @@ window.ISSUES = {
     num: "05",
     title: "Saint of the Night Shift, Part I",
     short: "Night Shift I",
-    isNew: true,
     word: "SHIFT",
     pages: 33,
     line: "A seamstress vanishes in Gdańsk. The last person to see her used to work with the detectives.",
     whisper: "i know that sign",
+    next: "saint-of-the-night-shift-2"
+  },
+  "saint-of-the-night-shift-2": {
+    num: "05",
+    title: "Saint of the Night Shift, Part II",
+    short: "Night Shift II",
+    isNew: true,
+    word: "TIME",
+    pages: 33,
+    line: "Thirty-One Seconds. A shadow at Jutro gives the detectives their first chance to find Anka.",
+    whisper: "thirty-one seconds",
     next: "one-last-call"
   }
 };
