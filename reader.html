@@ -6,7 +6,7 @@
 <title>Reading DEAD SIGNAL</title>
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <style>
   html, body { height: 100%; overflow: hidden; }
   .rd { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr auto; background: var(--ink); }
@@ -51,6 +51,10 @@
   .end .slab.ghost { color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); background: var(--paper); }
   .end .slab.ghost:hover { background: var(--ink); color: var(--paper); }
 
+  #choice { position: absolute; z-index: 6; bottom: 3%; inset-inline: 4%; display: grid; gap: 8px; }
+  #choice[hidden] { display: none; }
+  #choice button { padding: 10px 6px; min-height: 44px; background: var(--ink); color: var(--paper); border: 2px solid var(--paper); font-size: clamp(14px, 2.2vw, 22px); font-weight: 900; text-transform: uppercase; }
+  #choice button:is(:hover, :focus-visible) { background: var(--paper); color: var(--ink); outline: 2px solid var(--ink); }
   .err { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: var(--gut); }
 
   @media (max-width: 640px) {
@@ -74,6 +78,10 @@
   <main class="stage" id="stage">
     <div class="sheet" id="sheet">
       <img id="pg" src="assets/one-last-call/00.webp" alt="" decoding="async">
+      <div id="choice" hidden role="group" aria-label="What does David do?">
+        <button data-route="catch">Catch the recorder</button>
+        <button data-route="chase">Chase Jacob</button>
+      </div>
       <button class="zone prev" id="prev" aria-label="Previous page"></button>
       <button class="zone next" id="next" aria-label="Next page"></button>
     </div>
@@ -99,8 +107,8 @@
   <nav class="strip" id="strip" aria-label="All pages"></nav>
 </div>
 
-<script src="data.js?v=9"></script>
-<script src="ink.js?v=9"></script>
+<script src="data.js?v=10"></script>
+<script src="ink.js?v=10"></script>
 <script>
 (() => {
   const q = new URLSearchParams(location.search);
@@ -109,32 +117,64 @@
   const last = it.pages - 1; // pages 00..last; last+1 = end card
   const key = "ds-page-" + slug;
   const $ = (id) => document.getElementById(id);
-  const src = (n) => `assets/${slug}/${pad(n)}.webp`;
+  const fork = it.choicePage;
+  const choice = $("choice");
+  const routeKey = key + "-route";
+  const validRoute = value => value === "catch" || value === "chase";
+  const saved = q.has("p") ? q.get("route") : localStorage.getItem(routeKey);
+  let route = fork && validRoute(saved) ? saved : "";
+  const limit = () => fork && !route ? fork : last + 1;
+  const src = (n, thumb = false) => {
+    const branch = fork && n > fork ? route + "/" : "";
+    return `assets/${slug}/${branch}${thumb ? "thumb/" : ""}${pad(n)}.webp`;
+  };
 
   document.title = `${it.title} · Dead Signal ${it.num}`;
   $("num").textContent = it.num; $("title").textContent = it.title; $("tot").textContent = pad(last);
   const nx = ISSUES[it.next];
   $("endNum").textContent = it.num;
-  $("endTitle").textContent = `Next: ${nx.num} ${nx.title}`;
-  $("endLine").textContent = nx.line;
-  $("endNext").href = `reader.html?issue=${it.next}`;
-  $("endNext").querySelector("b").textContent = nx.num;
+  if (fork) {
+    $("endTitle").textContent = "End of Dead Signal";
+    $("endLine").textContent = "The last ride.";
+    $("endNext").textContent = "Choose again";
+    $("endNext").href = `reader.html?issue=${slug}&p=${fork}`;
+  } else {
+    $("endTitle").textContent = `Next: ${nx.num} ${nx.title}`;
+    $("endLine").textContent = nx.line;
+    $("endNext").href = `reader.html?issue=${it.next}`;
+    $("endNext").querySelector("b").textContent = nx.num;
+  }
 
   // thumbnails
   const strip = $("strip");
-  for (let i = 0; i <= last; i++) {
-    const b = document.createElement("button");
-    b.innerHTML = `<img src="assets/${slug}/thumb/${pad(i)}.webp" alt="" loading="lazy"><small>${i === 0 ? "Cover" : pad(i)}</small>`;
-    b.setAttribute("aria-label", i === 0 ? "Cover" : `Page ${i}`);
-    b.onclick = () => { go(i); toggleStrip(false); };
-    strip.append(b);
+  function buildStrip() {
+    strip.replaceChildren();
+    for (let i = 0; i <= Math.min(last, limit()); i++) {
+      const b = document.createElement("button");
+      b.innerHTML = `<img src="${src(i, true)}" alt="" loading="lazy"><small>${i === 0 ? "Cover" : pad(i)}</small>`;
+      b.setAttribute("aria-label", i === 0 ? "Cover" : `Page ${i}`);
+      b.onclick = () => { go(i); toggleStrip(false); };
+      strip.append(b);
+    }
   }
 
-  let page = Math.min(Math.max(+(q.get("p") ?? localStorage.getItem(key) ?? 0) || 0, 0), last + 1);
+  let page = Math.min(Math.max(Math.trunc(+(q.get("p") ?? localStorage.getItem(key) ?? 0) || 0), 0), limit());
+  if (fork && page <= fork) route = "";
+  buildStrip();
   let busy = false;
   const img = $("pg"), sheet = $("sheet"), stage = $("stage");
 
   function paint(n) {
+    if (fork && n <= fork && route) {
+      route = "";
+      buildStrip();
+    }
+    choice.hidden = n !== fork;
+    $("next").disabled = n === fork;
+    if (n === fork) {
+      hideHint();
+      if (document.activeElement?.closest("#strip")) choice.firstElementChild.focus();
+    }
     $("end").classList.toggle("show", n > last);
     if (n <= last) {
       img.src = src(n);
@@ -146,9 +186,13 @@
     [...strip.children].forEach((b, i) => i === n ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
     $("prev").disabled = n === 0;
     localStorage.setItem(key, Math.min(n, last));
-    history.replaceState(null, "", `?issue=${slug}&p=${n}`);
+    if (fork) {
+      if (route) localStorage.setItem(routeKey, route);
+      else localStorage.removeItem(routeKey);
+    }
+    history.replaceState(null, "", `?issue=${slug}&p=${n}${route ? "&route=" + route : ""}`);
     // preload neighbours
-    [n + 1, n + 2, n - 1].forEach(k => { if (k >= 0 && k <= last) { const p = new Image(); p.src = src(k); } });
+    [n + 1, n + 2, n - 1].forEach(k => { if (k >= 0 && k <= last && k <= limit()) { const p = new Image(); p.src = src(k); } });
   }
 
   function loaded() {
@@ -156,7 +200,7 @@
   }
 
   async function go(n) {
-    n = Math.max(0, Math.min(last + 1, n));
+    n = Math.max(0, Math.min(limit(), n));
     if (n === page || busy) return;
     busy = true;
     const back = n < page;
@@ -169,11 +213,19 @@
     busy = false;
   }
 
+  choice.addEventListener("click", event => {
+    const value = event.target.dataset.route;
+    if (busy || page !== fork || !validRoute(value)) return;
+    route = value;
+    buildStrip();
+    go(fork + 1);
+  });
   $("prev").onclick = () => go(page - 1);
   $("next").onclick = () => go(page + 1);
   $("again").onclick = () => go(0);
 
   addEventListener("keydown", (e) => {
+    if (e.target.closest("#choice") && (e.key === "Enter" || e.key === " ")) return;
     if (e.target.closest(".strip") && (e.key === "Enter" || e.key === " ")) return;
     if (["ArrowRight", "PageDown", " ", "d"].includes(e.key)) { e.preventDefault(); go(page + 1); }
     else if (["ArrowLeft", "PageUp", "a"].includes(e.key)) { e.preventDefault(); go(page - 1); }
@@ -186,7 +238,7 @@
   // mouse wheel and trackpad: one notch or one flick turns one page
   let acc = 0, accTimer = 0, lockUntil = 0;
   stage.addEventListener("wheel", (e) => {
-    if (e.ctrlKey) return;                       // pinch / ctrl+wheel stays zoom
+    if (e.ctrlKey || e.target.closest("#choice")) return;                       // pinch / ctrl+wheel stays zoom
     e.preventDefault();
     const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1;
     const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * unit;
@@ -203,6 +255,7 @@
   let sx = 0, sy = 0;
   stage.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   stage.addEventListener("touchend", (e) => {
+    if (e.target.closest("#choice")) return;
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(page + (dx < 0 ? 1 : -1));
   }, { passive: true });

@@ -62,11 +62,21 @@ window.ISSUES = {
     num: "05",
     title: "Saint of the Night Shift, Part II",
     short: "Night Shift II",
-    isNew: true,
     word: "TIME",
     pages: 33,
     line: "Thirty-One Seconds. A shadow at Jutro gives the detectives their first chance to find Anka.",
     whisper: "thirty-one seconds",
+    next: "the-last-ride-1"
+  },
+  "the-last-ride-1": {
+    num: "06",
+    title: "The Last Ride, Part I",
+    short: "Last Ride I",
+    isNew: true,
+    word: "RIDE",
+    pages: 33,
+    line: "A night bus leaves Baltiysk with Jacob aboard. In Texas, Garrett has set out a second cup.",
+    whisper: "you'd be surprised how few people look up",
     next: "one-last-call"
   }
 };
