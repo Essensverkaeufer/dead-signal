@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -107,15 +107,13 @@
   books.addEventListener("scroll", edges, { passive: true });
   addEventListener("resize", edges);
   edges();
-  // a plain mouse wheel over the row moves it sideways, then lets the page scroll at either end
+  // Keep wheel input inside the strip even when it reaches either end.
   books.addEventListener("wheel", (e) => {
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    const max = books.scrollWidth - books.clientWidth;
-    if (max <= 0) return;
-    const next = books.scrollLeft + e.deltaY;
-    if ((e.deltaY > 0 && books.scrollLeft >= max - 1) || (e.deltaY < 0 && books.scrollLeft <= 0)) return;
+    if (e.ctrlKey || e.metaKey) return;
     e.preventDefault();
-    books.scrollLeft = Math.max(0, Math.min(max, next));
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? books.clientWidth : 1;
+    books.scrollLeft += delta * unit;
   }, { passive: false });
 
   /* posters */

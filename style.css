@@ -81,7 +81,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .hero .tag { position: absolute; z-index: 3; right: var(--gut); top: 36%; text-align: right; display: grid; justify-items: end; gap: 10px; }
 .hero .tag .caption { transform: rotate(.6deg); }
 .hero .acts { position: absolute; z-index: 4; left: 0; right: 0; bottom: clamp(150px, 27vw, 330px);
-  display: flex; flex-wrap: nowrap; gap: 12px; padding: 8px var(--gut); overflow-x: auto; overscroll-behavior-x: contain;
+  display: flex; flex-wrap: nowrap; gap: 12px; padding: 8px var(--gut); overflow-x: auto; overscroll-behavior: contain;
   scroll-snap-type: x proximity; scroll-padding-inline: var(--gut); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .hero .acts::-webkit-scrollbar { display: none; }
 .hero .acts .slab { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; }
