@@ -72,11 +72,21 @@ window.ISSUES = {
     num: "06",
     title: "The Last Ride, Part I",
     short: "Last Ride I",
-    isNew: true,
     word: "RIDE",
     pages: 33,
     line: "A night bus leaves Baltiysk with Jacob aboard. In Texas, Garrett has set out a second cup.",
     whisper: "you'd be surprised how few people look up",
+    next: "the-last-ride-2"
+  },
+  "the-last-ride-2": {
+    num: "06",
+    title: "The Last Ride, Part II",
+    short: "Last Ride II",
+    isNew: true,
+    word: "EMPTY",
+    pages: 33,
+    line: "The Empty Seat. Eva calls for a ride home. Six weeks later, June finds her face on a missing poster.",
+    whisper: "i want to take her the bus",
     next: "one-last-call"
   }
 };
