@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -41,6 +41,7 @@
       <a class="slab ghost" href="reader.html?issue=three-stops-1"><b>04</b> Three Stops I</a>
       <a class="slab ghost" href="reader.html?issue=three-stops-2"><b>04</b> Three Stops II</a>
     </nav>
+    <input id="bookScroll" type="range" min="0" value="0" aria-label="Scroll comics" aria-controls="books">
   </section>
 
   <section class="issues paper seam" id="issues">
@@ -99,13 +100,22 @@
   books.innerHTML = Object.entries(ISSUES).map(([slug, it], i) =>
     `<a class="slab${i ? " ghost" : ""}" href="reader.html?issue=${slug}"><b>${it.num}</b> ${i ? (it.short || it.title) : "Read " + it.title}${it.isNew ? '<i class="new">New</i>' : ""}</a>`
   ).join("");
+  const bookScroll = document.getElementById("bookScroll");
+  bookScroll.addEventListener("input", () => {
+    books.scrollLeft = bookScroll.valueAsNumber;
+  });
   function edges() {
     const max = books.scrollWidth - books.clientWidth;
+    bookScroll.max = max;
+    bookScroll.hidden = max <= 0;
+    bookScroll.value = books.scrollLeft;
+    bookScroll.style.setProperty("--progress", (max ? books.scrollLeft / max * 100 : 0) + "%");
     books.classList.toggle("more-r", books.scrollLeft < max - 2);
     books.classList.toggle("more-l", books.scrollLeft > 2);
   }
   books.addEventListener("scroll", edges, { passive: true });
   addEventListener("resize", edges);
+  document.fonts.ready.then(edges);
   edges();
   // Keep wheel input inside the strip even when it reaches either end.
   books.addEventListener("wheel", (e) => {
