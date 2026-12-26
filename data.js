@@ -82,11 +82,21 @@ window.ISSUES = {
     num: "06",
     title: "The Last Ride, Part II",
     short: "Last Ride II",
-    isNew: true,
     word: "EMPTY",
     pages: 33,
     line: "The Empty Seat. Eva calls for a ride home. Six weeks later, June finds her face on a missing poster.",
     whisper: "i want to take her the bus",
+    next: "the-last-ride-3"
+  },
+  "the-last-ride-3": {
+    num: "06",
+    title: "The Last Ride, Part III",
+    short: "Last Ride III",
+    isNew: true,
+    word: "SEVEN",
+    pages: 33,
+    line: "Seven. A bell rings at the old ferry pier. David and Mwyi look up.",
+    whisper: "you still take the long way home",
     next: "one-last-call"
   }
 };
