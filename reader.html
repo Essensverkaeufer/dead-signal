@@ -237,15 +237,19 @@
 
   // mouse wheel and trackpad: one notch or one flick turns one page
   let acc = 0, accTimer = 0, lockUntil = 0;
-  stage.addEventListener("wheel", (e) => {
-    if (e.ctrlKey || e.target.closest("#choice")) return;                       // pinch / ctrl+wheel stays zoom
+  window.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || e.metaKey || e.target.closest("#choice")) return;                       // pinch / ctrl+wheel stays zoom
     e.preventDefault();
     const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1;
     const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * unit;
+    if (strip.classList.contains("open")) {
+      strip.scrollLeft += d;
+      return;
+    }
     clearTimeout(accTimer); accTimer = setTimeout(() => (acc = 0), 220);
     if (performance.now() < lockUntil) return;   // swallow the tail of a trackpad flick
     acc += d;
-    if (Math.abs(acc) >= 60) {
+    if (Math.abs(acc) >= 32) {
       go(page + (acc > 0 ? 1 : -1));
       acc = 0; lockUntil = performance.now() + 700;
       hideHint();
@@ -257,7 +261,8 @@
   stage.addEventListener("touchend", (e) => {
     if (e.target.closest("#choice")) return;
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(page + (dx < 0 ? 1 : -1));
+    const distance = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+    if (Math.abs(distance) > 50) go(page + (distance < 0 ? 1 : -1));
   }, { passive: true });
 
   function toggleStrip(force) {
