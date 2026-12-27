@@ -210,7 +210,8 @@
     await inkWipe(host(page), "cover", 300, !back);
     const from = page; page = n; paint(n); await loaded();
     if (host(from) !== host(n)) host(from).querySelector(".ink-wipe").style.display = "none";
-    await inkWipe(host(n), "uncover", 440, !back);
+    if (n === fork) sheet.querySelector(".ink-wipe")?.remove();
+    else await inkWipe(host(n), "uncover", 440, !back);
     busy = false;
   }
 
@@ -221,7 +222,9 @@
     route = validRoute(locked) ? locked : value;
     localStorage.setItem(routeKey, route);
     buildStrip();
-    go(fork + 1);
+    page = fork + 1;
+    paint(page);
+    sheet.querySelector(".ink-wipe")?.remove();
   });
   $("prev").onclick = () => go(page - 1);
   $("next").onclick = () => go(page + 1);
