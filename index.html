@@ -89,7 +89,7 @@
   </section>
 </main>
 
-<script src="data.js?v=12"></script>
+<script src="data.js?v=13"></script>
 <script src="ink.js?v=10"></script>
 <script>
 (() => {
@@ -134,11 +134,11 @@
     a.className = "poster-cell";
     a.innerHTML = `
       <a class="poster" href="reader.html?issue=${slug}" data-in>
-        <img src="assets/${slug}/00.webp" alt="" loading="lazy" width="1024" height="1536">
+        <img src="assets/${it.countdown ? "the-last-ride-3" : slug}/00.webp" alt="" loading="lazy" width="1024" height="1536">
         <span class="tear" aria-hidden="true"></span>
         <span class="whisper" aria-hidden="true">${rows}</span>
         <span class="big" aria-hidden="true">${it.word}</span>
-        <span class="open">Read issue ${it.num}</span>
+        <span class="open">${it.countdown ? "Countdown" : "Read issue " + it.num}</span>
         <span class="sr">Issue ${it.num}: ${it.title}</span>
       </a>
       <div class="poster-foot"><span class="no" aria-hidden="true">${it.num}</span><h3>${it.title} <small>${it.pages - 1} pages</small></h3><p>${it.line}</p></div>`;

@@ -92,12 +92,18 @@ window.ISSUES = {
     num: "06",
     title: "The Last Ride, Part III",
     short: "Last Ride III",
-    isNew: true,
     word: "SEVEN",
     pages: 33,
     line: "Seven. A bell rings at the old ferry pier. David and Mwyi look up.",
     whisper: "you still take the long way home",
-    next: "one-last-call"
+    next: "the-last-ride-4"
+  },
+  "the-last-ride-4": {
+    num: "06", title: "The Last Ride, Part IV", short: "Last Ride IV",
+    word: "FINAL", pages: 61, choicePage: 50, isNew: true,
+    line: "The final ride. One choice at the ferry gate.",
+    whisper: "you're going to have to pick", next: "one-last-call",
+    countdown: true
   }
 };
 window.pad = (n) => String(n).padStart(2, "0");

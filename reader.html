@@ -107,13 +107,17 @@
   <nav class="strip" id="strip" aria-label="All pages"></nav>
 </div>
 
-<script src="data.js?v=12"></script>
+<script src="data.js?v=13"></script>
 <script src="ink.js?v=10"></script>
 <script>
 (() => {
   const q = new URLSearchParams(location.search);
   const slug = ISSUES[q.get("issue")] ? q.get("issue") : "one-last-call";
   const it = ISSUES[slug];
+  if (it.countdown) {
+    location.replace("countdown.html");
+    return;
+  }
   const last = it.pages - 1; // pages 00..last; last+1 = end card
   const key = "ds-page-" + slug;
   const $ = (id) => document.getElementById(id);
@@ -121,7 +125,7 @@
   const choice = $("choice");
   const routeKey = key + "-route";
   const validRoute = value => value === "catch" || value === "chase";
-  const saved = q.has("p") ? q.get("route") : localStorage.getItem(routeKey);
+  const saved = fork && localStorage.getItem(routeKey);
   let route = fork && validRoute(saved) ? saved : "";
   const limit = () => fork && !route ? fork : last + 1;
   const src = (n, thumb = false) => {
@@ -136,8 +140,8 @@
   if (fork) {
     $("endTitle").textContent = "End of Dead Signal";
     $("endLine").textContent = "The last ride.";
-    $("endNext").textContent = "Choose again";
-    $("endNext").href = `reader.html?issue=${slug}&p=${fork}`;
+    $("endNext").textContent = "Back to comics";
+    $("endNext").href = `index.html#issues`;
   } else {
     $("endTitle").textContent = `Next: ${nx.num} ${nx.title}`;
     $("endLine").textContent = nx.line;
@@ -159,15 +163,13 @@
   }
 
   let page = Math.min(Math.max(Math.trunc(+(q.get("p") ?? localStorage.getItem(key) ?? 0) || 0), 0), limit());
-  if (fork && page <= fork) route = "";
   buildStrip();
   let busy = false;
   const img = $("pg"), sheet = $("sheet"), stage = $("stage");
 
   function paint(n) {
-    if (fork && n <= fork && route) {
-      route = "";
-      buildStrip();
+    if (fork && route) {
+      for (const button of choice.children) button.hidden = button.dataset.route !== route;
     }
     choice.hidden = n !== fork;
     $("next").disabled = n === fork;
@@ -188,7 +190,6 @@
     localStorage.setItem(key, Math.min(n, last));
     if (fork) {
       if (route) localStorage.setItem(routeKey, route);
-      else localStorage.removeItem(routeKey);
     }
     history.replaceState(null, "", `?issue=${slug}&p=${n}${route ? "&route=" + route : ""}`);
     // preload neighbours
@@ -216,7 +217,9 @@
   choice.addEventListener("click", event => {
     const value = event.target.dataset.route;
     if (busy || page !== fork || !validRoute(value)) return;
-    route = value;
+    const locked = localStorage.getItem(routeKey);
+    route = validRoute(locked) ? locked : value;
+    localStorage.setItem(routeKey, route);
     buildStrip();
     go(fork + 1);
   });
@@ -275,6 +278,16 @@
 
   const hideHint = () => $("hint").style.opacity = 0;
   setTimeout(hideHint, 3400); addEventListener("keydown", hideHint, { once: true }); stage.addEventListener("pointerdown", hideHint, { once: true });
+  if (fork) {
+    addEventListener("storage", event => {
+      if (event.key === routeKey && validRoute(event.newValue) && event.newValue !== route) {
+        location.reload();
+      }
+    });
+    addEventListener("pageshow", event => {
+      if (event.persisted && localStorage.getItem(routeKey) !== route) location.reload();
+    });
+  }
   paint(page);
   const first = page > last ? stage : sheet;
   inkWipe(first, "cover", 1);

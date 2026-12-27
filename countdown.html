@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead Signal · Part IV</title>
+<link rel="stylesheet" href="style.css?v=13">
+<style>
+body{background:#0b0b0b;color:#fbfbf8;display:grid;place-items:center;min-height:100svh;text-align:center}
+main{padding:24px}
+h1{font-size:clamp(24px,4vw,48px)}
+time{display:block;font-size:clamp(48px,12vw,160px);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+a{display:inline-block;margin-top:32px;text-decoration:underline}
+</style>
+<main>
+<h1>THE LAST RIDE · PART IV</h1>
+<time id="clock" role="timer"></time>
+<p id="status">December 27 · 12:00 noon · German time</p>
+<a href="index.html">Back to comics</a>
+</main>
+<script>
+const release = Date.parse("2026-12-27T12:00:00+01:00");
+const clock = document.getElementById("clock");
+let checking = false;
+async function tick(){
+  const seconds = Math.max(0, Math.ceil((release-Date.now())/1000));
+  clock.textContent = [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
+  if(seconds || checking) return;
+  checking = true;
+  document.getElementById("status").textContent = "Opening Part IV…";
+  try {
+    const response = await fetch("assets/the-last-ride-4/00.webp?ready="+Date.now(),{cache:"no-store"});
+    if(response.ok && response.headers.get("content-type")?.includes("image/")) {
+      location.replace("reader.html?issue=the-last-ride-4&release="+Date.now());
+      return;
+    }
+  } catch {}
+  setTimeout(()=>checking=false,10000);
+}
+tick();
+setInterval(tick,1000);
+</script>
+</html>
