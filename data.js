@@ -103,7 +103,7 @@ window.ISSUES = {
     word: "FINAL", pages: 61, choicePage: 50, isNew: true,
     line: "The final ride. One choice at the ferry gate.",
     whisper: "you're going to have to pick", next: "one-last-call",
-    countdown: true
+    countdown: false
   }
 };
 window.pad = (n) => String(n).padStart(2, "0");
