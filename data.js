@@ -103,7 +103,7 @@ window.ISSUES = {
     word: "FINAL", pages: 61, choicePage: 50, isNew: true,
     line: "The final ride. One choice at the ferry gate.",
     whisper: "you're going to have to pick", next: "one-last-call",
-    countdown: false
+    get countdown() { return Date.now() < Date.parse("2026-12-27T12:00:00+01:00"); }
   }
 };
 window.pad = (n) => String(n).padStart(2, "0");

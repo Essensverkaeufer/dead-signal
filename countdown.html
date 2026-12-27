@@ -20,23 +20,12 @@ a{display:inline-block;margin-top:32px;text-decoration:underline}
 <script>
 const release = Date.parse("2026-12-27T12:00:00+01:00");
 const clock = document.getElementById("clock");
-let checking = false;
-async function tick(){
+
+function tick(){
   const seconds = Math.max(0, Math.ceil((release-Date.now())/1000));
   clock.textContent = [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
-  if(seconds || checking) return;
-  checking = true;
-  document.getElementById("status").textContent = "Opening Part IV…";
-  try {
-    const response = await fetch("assets/the-last-ride-4/00.webp?ready="+Date.now(),{cache:"no-store"});
-    if(response.ok && response.headers.get("content-type")?.includes("image/")) {
-      location.replace("reader.html?issue=the-last-ride-4&release="+Date.now());
-      return;
-    }
-  } catch {}
-  setTimeout(()=>checking=false,10000);
+  if (!seconds) location.replace("reader.html?issue=the-last-ride-4&release="+Date.now());
 }
 tick();
 setInterval(tick,1000);
 </script>
-</html>

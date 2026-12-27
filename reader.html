@@ -107,14 +107,14 @@
   <nav class="strip" id="strip" aria-label="All pages"></nav>
 </div>
 
-<script src="data.js?v=14"></script>
+<script src="data.js?v=15"></script>
 <script src="ink.js?v=10"></script>
 <script>
 (() => {
   const q = new URLSearchParams(location.search);
   const slug = ISSUES[q.get("issue")] ? q.get("issue") : "one-last-call";
   const it = ISSUES[slug];
-  if (it.countdown) {
+  if (it.choicePage && Date.now() < Date.parse("2026-12-27T12:00:00+01:00")) {
     location.replace("countdown.html");
     return;
   }
